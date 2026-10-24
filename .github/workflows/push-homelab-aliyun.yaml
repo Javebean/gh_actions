@@ -25,7 +25,16 @@ jobs:
             -u ${{ secrets.ALIYUN_REPO_USER }} \
             --password-stdin \
             ${{ secrets.ALIYUN_REPO_DOMAIN }}
-            
+
+      # 步骤2.5：从 Secrets 生成 homeserv/.env（.env 被 gitignore，仓库里没有，构建前必须写入）
+      - name: Write homeserv .env from secret
+        working-directory: ./${{ secrets.GITEE_REPO_LOCALSERVE }}/home-projects/homeserv
+        env:
+          HOMESERV_ENV: ${{ secrets.HOMESERV_ENV }}
+        run: |
+          printf '%s\n' "$HOMESERV_ENV" > .env
+          test -s .env && echo ".env written, $(wc -c < .env) bytes"
+         
       # 步骤3：构建并推送 Docker 镜像
       - name: Build and Push Docker Image
         working-directory: ./${{ secrets.GITEE_REPO_LOCALSERVE }}/home-projects/homeserv  # 进入后台代码目录
