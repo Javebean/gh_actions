@@ -15,7 +15,7 @@ jobs:
       - name: Clone Gitee Repository
         run: |
           rm -rf ${{ secrets.GITEE_REPO_LOCALSERVE }}
-          git clone -b home-projects --single-branch https://"${{ secrets.GITEE_USERNAME_REPO }}":"${{ secrets.GITEE_PASS_LOGIN }}"@gitee.com/"${{ secrets.GITEE_USERNAME_REPO }}"/"${{ secrets.GITEE_REPO_LOCALSERVE }}".git
+          git clone -b master --single-branch https://"${{ secrets.GITEE_USERNAME_REPO }}":"${{ secrets.GITEE_PASS_LOGIN }}"@gitee.com/"${{ secrets.GITEE_USERNAME_REPO }}"/"${{ secrets.GITEE_REPO_LOCALSERVE }}".git
           ls -la ${{ secrets.GITEE_REPO_LOCALSERVE }}  # 验证克隆结果
 
       # 步骤2：登录阿里云镜像仓库
@@ -28,7 +28,7 @@ jobs:
 
       # 步骤2.5：从 Secrets 生成 homeserv/.env（.env 被 gitignore，仓库里没有，构建前必须写入）
       - name: Write homeserv .env from secret
-        working-directory: ./${{ secrets.GITEE_REPO_LOCALSERVE }}/home-projects/homeserv
+        working-directory: ./${{ secrets.GITEE_REPO_LOCALSERVE }}/homeserv
         env:
           HOMESERV_ENV: ${{ secrets.HOMESERV_ENV }}
         run: |
@@ -37,7 +37,7 @@ jobs:
          
       # 步骤3：构建并推送 Docker 镜像
       - name: Build and Push Docker Image
-        working-directory: ./${{ secrets.GITEE_REPO_LOCALSERVE }}/home-projects/homeserv  # 进入后台代码目录
+        working-directory: ./${{ secrets.GITEE_REPO_LOCALSERVE }}/homeserv  # 进入后台代码目录
         run: |
           docker buildx version
           docker buildx create --use
